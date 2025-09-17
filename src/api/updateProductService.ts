@@ -34,7 +34,7 @@ export const updateProductService = {
 
     // Only filter out undefined and null, but keep empty strings if explicitly set
     const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => 
+      Object.entries(data).filter(([, value]) => 
         value !== undefined && value !== null
       )
     );
@@ -92,7 +92,7 @@ export const updateProductService = {
     const errors: string[] = [];
     
     // Check if at least one field is provided
-    const nonEmptyFields = Object.entries(data).filter(([_, value]) => 
+    const nonEmptyFields = Object.entries(data).filter(([, value]) => 
       value !== undefined && value !== null && value !== ''
     );
     

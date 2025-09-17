@@ -56,7 +56,7 @@ apiClient.interceptors.response.use(
     }
 
     if (error.response?.data && typeof error.response.data === 'object') {
-      const responseData = error.response.data as any;
+      const responseData = error.response.data as { message?: string; error?: string };
       apiError.message = responseData.message || responseData.error || apiError.message;
     } else if (error.message) {
       apiError.message = error.message;

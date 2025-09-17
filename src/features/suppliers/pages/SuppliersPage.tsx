@@ -1,7 +1,6 @@
-import React from 'react';
 import SupplierList from '../components/SupplierList';
 
-const SuppliersPage: React.FC = () => {
+const SuppliersPage = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <SupplierList />

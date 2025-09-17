@@ -4,9 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: (failureCount, error: any) => {
+      retry: (failureCount, error: unknown) => {
         // Don't retry on 4xx errors
-        if (error.status >= 400 && error.status < 500) {
+        const errorObj = error as { status?: number };
+        if (errorObj?.status && errorObj.status >= 400 && errorObj.status < 500) {
           return false;
         }
         // Retry up to 3 times for other errors

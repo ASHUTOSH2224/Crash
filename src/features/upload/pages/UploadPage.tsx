@@ -13,12 +13,8 @@ const UploadPage: React.FC = () => {
   const [message, setMessage] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<UploadResponseBody | null>(null);
-  const [, setSseLogs] = React.useState<string[]>([]);
   const abortRef = React.useRef<AbortController | null>(null);
-  // flag removed from UI; retained here only if needed later
   const taskIdRef = React.useRef<string | null>(null);
-
-  // no-op retained for past structure
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8">
@@ -47,7 +43,6 @@ const UploadPage: React.FC = () => {
                 if (!file) return;
                 setError(null);
                 setMessage(null);
-                setSseLogs([]);
                 setResult(null);
                 const abort = new AbortController();
                 abortRef.current = abort;
@@ -57,9 +52,8 @@ const UploadPage: React.FC = () => {
                     file,
                     autoMerge,
                     (evt) => {
-                      setSseLogs((prev) => [...prev, `${evt.event}: ${typeof evt.data === 'string' ? evt.data : JSON.stringify(evt.data)}`]);
                       if (evt.event === 'accepted' && typeof evt.data === 'object' && evt.data && 'task_id' in evt.data) {
-                        taskIdRef.current = (evt.data as any).task_id as string;
+                        taskIdRef.current = (evt.data as { task_id: string }).task_id;
                       }
                       if (evt.event === 'completed' && typeof evt.data === 'object' && evt.data) {
                         const completed = evt.data as CompletedEventData;
@@ -96,7 +90,9 @@ const UploadPage: React.FC = () => {
                     try {
                       await uploadService.resolveDuplicates({ choices, source: result.filename });
                       setMessage('Resolution submitted.');
-                    } catch {}
+                    } catch (err) {
+                      console.error('Resolution failed:', err);
+                    }
                   }}
                 />
               </div>

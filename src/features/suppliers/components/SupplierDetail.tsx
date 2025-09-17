@@ -313,7 +313,7 @@ const SupplierDetail: React.FC = () => {
               <TableBody>
                 {(products.data?.pages?.flatMap(p => p.items) ?? []).map((prod, i) => {
                   // Helper function to extract field values (handles both string and FieldValue formats)
-                  const getFieldValue = (field: any) => {
+                  const getFieldValue = (field: string | { value: string } | null | undefined) => {
                     if (!field) return '';
                     if (typeof field === 'string') return field;
                     return field.value || '';

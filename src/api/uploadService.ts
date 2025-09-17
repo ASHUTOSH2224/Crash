@@ -60,7 +60,9 @@ export const uploadService = {
           let data: unknown = dataStr;
           try {
             data = JSON.parse(dataStr);
-          } catch {}
+          } catch {
+            // Ignore JSON parse errors, use raw data
+          }
           onEvent({ event: eventName, data: data as Record<string, unknown>, raw: rawEvent });
         }
       }
@@ -144,7 +146,7 @@ export const uploadService = {
       return parsed as { task_id: string };
     } catch {
       // fallback: extract task_id from SSE line like: data: {"task_id":"..."}
-      const match = String(data).match(/\{\"task_id\":\s*\"([^\"]+)\"\}/);
+      const match = String(data).match(/\{"task_id":\s*"([^"]+)"\}/);
       if (match) return { task_id: match[1] };
       throw new Error('Could not parse task_id from async upload response');
     }
@@ -166,10 +168,11 @@ export const uploadService = {
         const status = await this.getTask(taskId);
         onUpdate(status);
         if (status.status === 'completed' || status.status === 'error' || status.status === 'success') return;
-      } catch (e: any) {
-        if (e?.status === 404 || e?.response?.status === 404) {
+      } catch (e: unknown) {
+        const error = e as { status?: number; response?: { status?: number }; name?: string };
+        if (error?.status === 404 || error?.response?.status === 404) {
           // task not ready
-        } else if (e?.name === 'CanceledError') {
+        } else if (error?.name === 'CanceledError') {
           break;
         }
       }
@@ -178,7 +181,7 @@ export const uploadService = {
   },
   async resolveDuplicates(payload: Record<string, unknown>) {
     // dummy call
-    const { data } = await apiClient.post('/resolve', payload).catch(() => ({ data: { ok: true } } as any));
+    const { data } = await apiClient.post('/resolve', payload).catch(() => ({ data: { ok: true } } as { data: { ok: boolean } }));
     return data;
   },
 };

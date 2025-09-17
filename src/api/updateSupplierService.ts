@@ -41,7 +41,7 @@ export const updateSupplierService = {
 
     // Only filter out undefined and null, but keep empty strings if explicitly set
     const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) => 
+      Object.entries(data).filter(([, value]) => 
         value !== undefined && value !== null
       )
     );
@@ -99,7 +99,7 @@ export const updateSupplierService = {
     const errors: string[] = [];
     
     // Check if at least one field is provided
-    const nonEmptyFields = Object.entries(data).filter(([_, value]) => 
+    const nonEmptyFields = Object.entries(data).filter(([, value]) => 
       value !== undefined && value !== null
     );
     
@@ -115,7 +115,7 @@ export const updateSupplierService = {
     // Validate phone numbers format (basic validation)
     if (data.phone_numbers && Array.isArray(data.phone_numbers)) {
       data.phone_numbers.forEach((phone, index) => {
-        if (phone.value && !/^[\d\s\-\+\(\)]+$/.test(phone.value)) {
+        if (phone.value && !/^[\d\s\-+()]+$/.test(phone.value)) {
           errors.push(`Phone ${index + 1}: Invalid phone number format`);
         }
       });

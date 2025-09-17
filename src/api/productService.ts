@@ -182,12 +182,8 @@ export const productService = {
    * Update product by ID
    */
   async updateProduct(productId: string, data: Record<string, unknown>): Promise<string> {
-    try {
-      const response = await apiClient.put<string>(`/product/${productId}`, data);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
+    const response = await apiClient.put<string>(`/product/${productId}`, data);
+    return response.data;
   },
 
   /**

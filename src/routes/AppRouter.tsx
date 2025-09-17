@@ -1,11 +1,10 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProductsPage, ProductDetailPage } from '@/features/products';
 import { SuppliersPage, SupplierDetailPage } from '@/features/suppliers';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import UploadPage from '@/features/upload/pages/UploadPage';
 
-export const AppRouter: React.FC = () => {
+export const AppRouter = () => {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/products" replace />} />

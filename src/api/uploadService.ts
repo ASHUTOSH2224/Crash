@@ -15,20 +15,74 @@ export const uploadService = {
     const formData = new FormData();
     formData.append('file', file);
 
-    const url = `${import.meta.env.VITE_API_BASE_URL || 'http://13.200.36.53:8001'}/upload/async?${params.toString()}`;
+    const rawBase = import.meta.env.VITE_API_BASE_URL || 'http://13.200.36.53:8001';
+    const baseUrl = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
 
-    const res = await fetch(url, {
-      method: 'POST',
-      body: formData,
-      headers: {
-        Accept: 'text/event-stream',
-      },
-      signal,
-    });
+    const tryPostSse = async (path: string): Promise<Response> => {
+      const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+      const url = `${baseUrl}${normalizedPath}?${params.toString()}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: { Accept: 'text/event-stream' },
+        signal,
+      });
+      return response;
+    };
+
+    // Try canonical endpoint first, then a fallback if server is mounted differently
+    let res = await tryPostSse('/upload/async');
+    if (res.status === 404) {
+      // Fallback: some deployments expose it at /async
+      res = await tryPostSse('/async');
+    }
+
+    // Final fallback: some deployments expose a non-SSE JSON endpoint at /upload
+    if (res.status === 404) {
+      const tryPostJson = async (fieldName: 'file' | 'files'): Promise<Response> => {
+        const fd = new FormData();
+        if (fieldName === 'file') fd.append('file', file);
+        else fd.append('files', file);
+        const normalizedPath = '/upload';
+        const url = `${baseUrl}${normalizedPath}?${params.toString()}`;
+        return fetch(url, {
+          method: 'POST',
+          body: fd,
+          headers: { Accept: 'application/json' },
+          signal,
+        });
+      };
+      let jsonRes = await tryPostJson('file');
+      if (jsonRes.status === 404) jsonRes = await tryPostJson('files');
+
+      if (jsonRes.ok) {
+        // Two possibilities: immediate result or task id
+        try {
+          const data = await jsonRes.json();
+          const maybe = data as { task_id?: string; result?: unknown };
+          if (maybe.task_id) {
+            onEvent({ event: 'accepted', data: { task_id: maybe.task_id }, raw: JSON.stringify(data) });
+            // Start polling to synthesize completed event for UI compatibility
+            const final = await this.pollTask(maybe.task_id, { onUpdate: (s) => onEvent({ event: 'heartbeat', data: s, raw: JSON.stringify(s) }) });
+            if (final) onEvent({ event: 'completed', data: final as Record<string, unknown>, raw: JSON.stringify(final) });
+            return;
+          }
+          // If immediate result
+          onEvent({ event: 'completed', data: data as Record<string, unknown>, raw: JSON.stringify(data) });
+          return;
+        } catch (e) {
+          const text = await jsonRes.text().catch(() => '');
+          throw new Error(`Async upload failed (${jsonRes.status}). ${text}`);
+        }
+      }
+      // if still not ok, fall through to generic error handling below
+      res = jsonRes;
+    }
 
     if (!res.ok || !res.body) {
       const text = await res.text().catch(() => '');
-      throw new Error(`Async upload failed (${res.status}). ${text}`);
+      const reason = text || (res.status === 404 ? '{"detail":"Not Found"}' : '');
+      throw new Error(`Async upload failed (${res.status}). ${reason}`);
     }
 
     const reader = res.body.getReader();

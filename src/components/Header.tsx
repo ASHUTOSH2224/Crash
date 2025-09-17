@@ -34,6 +34,12 @@ const Header: React.FC = () => {
             >
               Upload
             </NavLink>
+            <NavLink
+              to="/files"
+              className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkInactive}`}
+            >
+              Files
+            </NavLink>
         </nav>
         <div className="col-span-3 flex items-center justify-end"></div>
       </div>

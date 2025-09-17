@@ -1,10 +1,9 @@
 import React from 'react';
-import { uploadService } from '@/api/uploadService';
+import { uploadManager } from '@/lib/UploadManager';
 import { Card } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import type { UploadResponseBody, CompletedEventData } from '@/types/upload';
+import type { UploadResponseBody } from '@/types/upload';
 import UploadSection from '../components/UploadSection';
-import ResultResolver from '../components/ResultResolver';
 
 const UploadPage: React.FC = () => {
   const [file, setFile] = React.useState<File | null>(null);
@@ -13,8 +12,17 @@ const UploadPage: React.FC = () => {
   const [message, setMessage] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<UploadResponseBody | null>(null);
-  const abortRef = React.useRef<AbortController | null>(null);
   const taskIdRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    const unsubscribe = uploadManager.subscribe((s) => {
+      setIsUploading(s.status === 'uploading' || s.status === 'accepted' || s.status === 'processing');
+      if (s.taskId) taskIdRef.current = s.taskId;
+      if (s.status === 'completed' && s.result) setResult(s.result);
+      if (s.status === 'error' && s.error) setError(s.error);
+    });
+    return () => unsubscribe();
+  }, []);
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8">
@@ -44,58 +52,13 @@ const UploadPage: React.FC = () => {
                 setError(null);
                 setMessage(null);
                 setResult(null);
-                const abort = new AbortController();
-                abortRef.current = abort;
                 setIsUploading(true);
-                try {
-                  await uploadService.uploadBrochureAsync(
-                    file,
-                    autoMerge,
-                    (evt) => {
-                      if (evt.event === 'accepted' && typeof evt.data === 'object' && evt.data && 'task_id' in evt.data) {
-                        taskIdRef.current = (evt.data as { task_id: string }).task_id;
-                      }
-                      if (evt.event === 'completed' && typeof evt.data === 'object' && evt.data) {
-                        const completed = evt.data as CompletedEventData;
-                        if (completed.result) {
-                          setResult({
-                            message: 'Brochure processed successfully',
-                            filename: file.name,
-                            auto_merge: autoMerge,
-                            result: completed.result,
-                          });
-                        }
-                      }
-                    },
-                    abort.signal,
-                  );
-                } catch (err) {
-                  const msg = (err as Error)?.message || 'Async upload failed.';
-                  setError(msg);
-                } finally {
-                  setIsUploading(false);
-                  abortRef.current = null;
-                }
+                // Start upload in background via manager
+                uploadManager.start(file, autoMerge);
               }}
             />
 
             {/* No separate processing section; the Upload button shows spinner */}
-
-            {result && (
-              <div className="mt-8">
-                <ResultResolver
-                  supplierDuplicates={[]}
-                  productDuplicates={[]}
-                  onResolve={async (choices) => {
-                    try {
-                      await uploadService.resolveDuplicates({ choices, source: result.filename });
-                      setMessage('Resolution submitted.');
-                    } catch (err) {
-                    }
-                  }}
-                />
-              </div>
-            )}
 
             {/* Live updates hidden per request */}
         </Card>

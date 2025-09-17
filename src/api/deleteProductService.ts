@@ -15,12 +15,7 @@ export const deleteProductService = {
   /**
    * Delete product by ID with confirmation and detailed logging
    */
-  async deleteProduct({ productId, confirmationToken }: DeleteProductRequest): Promise<DeleteProductResponse> {
-    console.log('🗑️ DeleteProductService - Starting deletion:', { 
-      productId, 
-      confirmationToken,
-      timestamp: new Date().toISOString()
-    });
+  async deleteProduct({ productId, confirmationToken: _confirmationToken }: DeleteProductRequest): Promise<DeleteProductResponse> {
 
     // Validate input
     if (!productId) {
@@ -31,19 +26,12 @@ export const deleteProductService = {
       throw new Error('Product ID cannot be empty');
     }
 
-    console.log('🔍 DeleteProductService - Validated input for product:', productId);
 
     try {
       const response = await apiClient.delete<string>(`/product/${productId}`);
       
       const deletedAt = new Date().toISOString();
       
-      console.log('✅ DeleteProductService - Success:', {
-        productId,
-        response: response.data,
-        status: response.status,
-        deletedAt
-      });
 
       return {
         message: response.data,
@@ -51,11 +39,6 @@ export const deleteProductService = {
         deletedAt
       };
     } catch (error) {
-      console.error('❌ DeleteProductService - Failed:', {
-        productId,
-        error,
-        confirmationToken
-      });
 
       // Handle specific error cases
       if (error && typeof error === 'object') {
@@ -86,8 +69,7 @@ export const deleteProductService = {
   /**
    * Check if product can be safely deleted (no dependencies)
    */
-  async canDeleteProduct(productId: string): Promise<{ canDelete: boolean; blockers: string[] }> {
-    console.log('🔍 DeleteProductService - Checking deletion eligibility:', productId);
+  async canDeleteProduct(_productId: string): Promise<{ canDelete: boolean; blockers: string[] }> {
     
     // This would typically check for dependencies in a real application
     // For now, we'll assume all products can be deleted
@@ -110,7 +92,6 @@ export const deleteProductService = {
     dependenciesCount: number;
     lastUpdated: string;
   }> {
-    console.log('📋 DeleteProductService - Getting deletion info:', productId);
     
     try {
       // Get product details first
@@ -123,7 +104,6 @@ export const deleteProductService = {
         lastUpdated: product.updated_at || new Date().toISOString()
       };
     } catch (error) {
-      console.warn('⚠️ DeleteProductService - Could not get deletion info:', error);
       
       return {
         productName: `Product ${productId}`,

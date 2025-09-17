@@ -10,7 +10,6 @@ export const useUpdateProduct = () => {
       updateProductService.updateProduct(request),
     
     onMutate: async ({ productId }) => {
-      console.log('🔄 useUpdateProduct - Mutation starting for:', productId);
       
       // Cancel any outgoing refetches for this product
       await queryClient.cancelQueries({ queryKey: ['product', productId] });
@@ -21,11 +20,7 @@ export const useUpdateProduct = () => {
       return { previousProduct, productId };
     },
     
-    onSuccess: async (data, { productId }) => {
-      console.log('✅ useUpdateProduct - Mutation successful:', {
-        productId,
-        updatedFields: data.updatedFields
-      });
+    onSuccess: async (_data, { productId }) => {
       
       // Only refetch the specific product - avoid multiple API calls
       await queryClient.refetchQueries({ 
@@ -39,14 +34,9 @@ export const useUpdateProduct = () => {
         refetchType: 'none' // Don't refetch immediately
       });
       
-      console.log('🔄 useUpdateProduct - Cache updated for:', productId);
     },
     
-    onError: (error, { productId }, context) => {
-      console.error('❌ useUpdateProduct - Mutation failed:', {
-        productId,
-        error
-      });
+    onError: (_error, { productId }, context) => {
       
       // Rollback optimistic update if we had one
       if (context?.previousProduct) {
@@ -55,7 +45,6 @@ export const useUpdateProduct = () => {
     },
     
     onSettled: (_, __, { productId }) => {
-      console.log('🏁 useUpdateProduct - Mutation settled for:', productId);
       
       // Always refetch after error or success to ensure consistency
       queryClient.invalidateQueries({ queryKey: ['product', productId] });

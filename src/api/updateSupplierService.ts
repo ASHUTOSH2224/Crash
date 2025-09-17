@@ -24,11 +24,6 @@ export const updateSupplierService = {
    * Update supplier by ID with validation and detailed logging
    */
   async updateSupplier({ supplierId, data }: UpdateSupplierRequest): Promise<UpdateSupplierResponse> {
-    console.log('🔄 UpdateSupplierService - Starting update:', { 
-      supplierId, 
-      data,
-      timestamp: new Date().toISOString()
-    });
 
     // Validate input
     if (!supplierId) {
@@ -50,18 +45,10 @@ export const updateSupplierService = {
       throw new Error('At least one field must be provided for update');
     }
 
-    console.log('🧹 UpdateSupplierService - Cleaned data:', cleanedData);
 
     try {
       const response = await apiClient.put(`/supplier/${supplierId}`, cleanedData);
       
-      console.log('✅ UpdateSupplierService - Success:', {
-        supplierId,
-        response: response.data,
-        status: response.status,
-        updatedFields: Object.keys(cleanedData),
-        fullResponse: response
-      });
 
       // Handle different response formats
       let message = 'Supplier updated successfully';
@@ -77,11 +64,6 @@ export const updateSupplierService = {
         updatedFields: Object.keys(cleanedData)
       };
     } catch (error) {
-      console.error('❌ UpdateSupplierService - Failed:', {
-        supplierId,
-        error,
-        data: cleanedData
-      });
 
       // Re-throw with enhanced error information
       if (error && typeof error === 'object' && 'message' in error) {

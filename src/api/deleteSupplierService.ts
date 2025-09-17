@@ -15,12 +15,7 @@ export const deleteSupplierService = {
   /**
    * Delete supplier by ID with confirmation and detailed logging
    */
-  async deleteSupplier({ supplierId, confirmationToken }: DeleteSupplierRequest): Promise<DeleteSupplierResponse> {
-    console.log('🗑️ DeleteSupplierService - Starting deletion:', { 
-      supplierId, 
-      confirmationToken,
-      timestamp: new Date().toISOString()
-    });
+  async deleteSupplier({ supplierId, confirmationToken: _confirmationToken }: DeleteSupplierRequest): Promise<DeleteSupplierResponse> {
 
     // Validate input
     if (!supplierId) {
@@ -31,19 +26,12 @@ export const deleteSupplierService = {
       throw new Error('Supplier ID cannot be empty');
     }
 
-    console.log('🔍 DeleteSupplierService - Validated input for supplier:', supplierId);
 
     try {
       const response = await apiClient.delete<string>(`/supplier/${supplierId}`);
       
       const deletedAt = new Date().toISOString();
       
-      console.log('✅ DeleteSupplierService - Success:', {
-        supplierId,
-        response: response.data,
-        status: response.status,
-        deletedAt
-      });
 
       return {
         message: response.data,
@@ -51,11 +39,6 @@ export const deleteSupplierService = {
         deletedAt
       };
     } catch (error) {
-      console.error('❌ DeleteSupplierService - Failed:', {
-        supplierId,
-        error,
-        confirmationToken
-      });
 
       // Handle specific error cases
       if (error && typeof error === 'object') {
@@ -86,8 +69,7 @@ export const deleteSupplierService = {
   /**
    * Check if supplier can be safely deleted (no dependencies)
    */
-  async canDeleteSupplier(supplierId: string): Promise<{ canDelete: boolean; blockers: string[] }> {
-    console.log('🔍 DeleteSupplierService - Checking deletion eligibility:', supplierId);
+  async canDeleteSupplier(_supplierId: string): Promise<{ canDelete: boolean; blockers: string[] }> {
     
     // This would typically check for dependencies in a real application
     // For now, we'll assume all suppliers can be deleted
@@ -110,7 +92,6 @@ export const deleteSupplierService = {
     productCount: number;
     lastUpdated: string;
   }> {
-    console.log('📋 DeleteSupplierService - Getting deletion info:', supplierId);
     
     try {
       // Get supplier details first
@@ -127,7 +108,6 @@ export const deleteSupplierService = {
         lastUpdated: supplier.updated_at || new Date().toISOString()
       };
     } catch (error) {
-      console.warn('⚠️ DeleteSupplierService - Could not get deletion info:', error);
       
       return {
         supplierName: `Supplier ${supplierId}`,

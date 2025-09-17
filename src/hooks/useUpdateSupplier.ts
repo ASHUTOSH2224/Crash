@@ -10,7 +10,6 @@ export const useUpdateSupplier = () => {
       updateSupplierService.updateSupplier(request),
     
     onMutate: async ({ supplierId }) => {
-      console.log('🔄 useUpdateSupplier - Mutation starting for:', supplierId);
       
       // Cancel any outgoing refetches for this supplier
       await queryClient.cancelQueries({ queryKey: ['supplier', supplierId] });
@@ -21,11 +20,7 @@ export const useUpdateSupplier = () => {
       return { previousSupplier, supplierId };
     },
     
-    onSuccess: async (data, { supplierId }) => {
-      console.log('✅ useUpdateSupplier - Mutation successful:', {
-        supplierId,
-        updatedFields: data.updatedFields
-      });
+    onSuccess: async (_data, { supplierId }) => {
       
       // Option 1: Just invalidate - let React Query refetch naturally (reduces API calls)
       queryClient.invalidateQueries({ 
@@ -39,14 +34,9 @@ export const useUpdateSupplier = () => {
         refetchType: 'none' // Don't refetch immediately
       });
       
-      console.log('🔄 useUpdateSupplier - Cache invalidation completed');
     },
     
-    onError: (error, { supplierId }, context) => {
-      console.error('❌ useUpdateSupplier - Mutation failed:', {
-        supplierId,
-        error
-      });
+    onError: (_error, { supplierId }, context) => {
       
       // Rollback optimistic update if we had one
       if (context?.previousSupplier) {
@@ -54,8 +44,7 @@ export const useUpdateSupplier = () => {
       }
     },
     
-    onSettled: (_, __, { supplierId }) => {
-      console.log('🏁 useUpdateSupplier - Mutation settled for:', supplierId);
+    onSettled: (_, __, { supplierId: _supplierId }) => {
       // Note: No additional invalidation needed here since onSuccess already handles refetch
     },
   });

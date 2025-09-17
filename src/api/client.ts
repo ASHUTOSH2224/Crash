@@ -29,7 +29,6 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error: AxiosError) => {
-    console.error('API Error:', error);
     
     const apiError: ApiError = {
       message: 'An unexpected error occurred',

@@ -10,7 +10,6 @@ export const useDeleteProduct = () => {
       deleteProductService.deleteProduct(request),
     
     onMutate: async ({ productId }) => {
-      console.log('🗑️ useDeleteProduct - Mutation starting for:', productId);
       
       // Cancel any outgoing refetches for this product
       await queryClient.cancelQueries({ queryKey: ['product', productId] });
@@ -21,11 +20,7 @@ export const useDeleteProduct = () => {
       return { previousProduct, productId };
     },
     
-    onSuccess: (data, { productId }) => {
-      console.log('✅ useDeleteProduct - Mutation successful:', {
-        productId,
-        deletedAt: data.deletedAt
-      });
+    onSuccess: (_data, { productId }) => {
       
       // Remove the specific product from cache
       queryClient.removeQueries({ queryKey: ['product', productId] });
@@ -37,11 +32,7 @@ export const useDeleteProduct = () => {
       queryClient.invalidateQueries({ queryKey: ['product-search-chemname'] });
     },
     
-    onError: (error, { productId }, context) => {
-      console.error('❌ useDeleteProduct - Mutation failed:', {
-        productId,
-        error
-      });
+    onError: (_error, { productId }, context) => {
       
       // Rollback optimistic update if we had one
       if (context?.previousProduct) {
@@ -49,8 +40,7 @@ export const useDeleteProduct = () => {
       }
     },
     
-    onSettled: (_, __, { productId }) => {
-      console.log('🏁 useDeleteProduct - Mutation settled for:', productId);
+    onSettled: (_, __, { productId: _productId }) => {
     },
   });
 };

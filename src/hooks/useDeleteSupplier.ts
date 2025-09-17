@@ -10,7 +10,6 @@ export const useDeleteSupplier = () => {
       deleteSupplierService.deleteSupplier(request),
     
     onMutate: async ({ supplierId }) => {
-      console.log('🗑️ useDeleteSupplier - Mutation starting for:', supplierId);
       
       // Cancel any outgoing refetches for this supplier
       await queryClient.cancelQueries({ queryKey: ['supplier', supplierId] });
@@ -21,11 +20,7 @@ export const useDeleteSupplier = () => {
       return { previousSupplier, supplierId };
     },
     
-    onSuccess: (data, { supplierId }) => {
-      console.log('✅ useDeleteSupplier - Mutation successful:', {
-        supplierId,
-        deletedAt: data.deletedAt
-      });
+    onSuccess: (_data, { supplierId }) => {
       
       // Remove the specific supplier from cache
       queryClient.removeQueries({ queryKey: ['supplier', supplierId] });
@@ -35,11 +30,7 @@ export const useDeleteSupplier = () => {
       queryClient.invalidateQueries({ queryKey: ['supplier-search'] });
     },
     
-    onError: (error, { supplierId }, context) => {
-      console.error('❌ useDeleteSupplier - Mutation failed:', {
-        supplierId,
-        error
-      });
+    onError: (_error, { supplierId }, context) => {
       
       // Rollback optimistic update if we had one
       if (context?.previousSupplier) {
@@ -47,8 +38,7 @@ export const useDeleteSupplier = () => {
       }
     },
     
-    onSettled: (_, __, { supplierId }) => {
-      console.log('🏁 useDeleteSupplier - Mutation settled for:', supplierId);
+    onSettled: (_, __, { supplierId: _supplierId }) => {
     },
   });
 };

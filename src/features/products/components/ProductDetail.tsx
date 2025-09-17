@@ -60,19 +60,6 @@ const ProductDetail: React.FC = () => {
     return field.value || 'N/A';
   };
 
-  // Debug: Log when product data changes
-  React.useEffect(() => {
-    if (product) {
-      console.log('📊 ProductDetail - Product data updated:', {
-        id: product.id,
-        trade_name: formatFieldValue(product.trade_name),
-        grade: formatFieldValue(product.grade),
-        packaging: formatFieldValue(product.packaging),
-        supplier_id: product.supplier_id,
-        updated_at: product.updated_at
-      });
-    }
-  }, [product]);
 
   if (isLoading) {
     return (
@@ -141,15 +128,6 @@ const ProductDetail: React.FC = () => {
         packaging: getFieldValue(product.packaging),
       };
       
-      console.log('📝 ProductDetail - Opening edit dialog with current data:', {
-        product: product,
-        formData: formData,
-        rawFields: {
-          trade_name: product.trade_name,
-          grade: product.grade,
-          packaging: product.packaging
-        }
-      });
       
       setEditFormData(formData);
       setFormErrors([]);
@@ -200,16 +178,12 @@ const ProductDetail: React.FC = () => {
         trade_name_value: editFormData.trade_name || getFieldValue(product.trade_name),
       };
 
-      console.log('📊 Original product data:', product);
-      console.log('📝 Form data:', editFormData);
-      console.log('📤 Sending full update data (preserving all fields):', fullUpdateData);
 
       const result = await updateProduct.mutateAsync({
         productId: id,
         data: fullUpdateData,
       });
       
-      console.log('🎉 ProductDetail - Update completed:', result);
       
       const chemicalUpdatesCount = editChemicals.length;
       const baseMessage = `Product updated successfully. Updated fields: ${result.updatedFields.join(', ')}`;
@@ -223,7 +197,6 @@ const ProductDetail: React.FC = () => {
       setIsEditDialogOpen(false);
       setEditFormData({});
     } catch (error) {
-      console.error('Update error:', error);
       
       let errorMessage = 'Failed to update product';
       
@@ -254,7 +227,6 @@ const ProductDetail: React.FC = () => {
       
       navigate('/products');
     } catch (error) {
-      console.error('Delete error:', error);
       
       let errorMessage = 'Failed to delete product';
       

@@ -91,7 +91,6 @@ const UploadPage: React.FC = () => {
                       await uploadService.resolveDuplicates({ choices, source: result.filename });
                       setMessage('Resolution submitted.');
                     } catch (err) {
-                      console.error('Resolution failed:', err);
                     }
                   }}
                 />

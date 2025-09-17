@@ -81,22 +81,6 @@ const ProductList: React.FC = () => {
   const casQuery = isCasSearch ? searchQuery : '';
   const chemQuery = isChemName ? chemName : '';
   
-  // Debug logging for search detection
-  if (trimmed.length > 0) {
-    console.log('🔍 Search Detection Debug:', {
-      searchQuery: trimmed,
-      hasLetters,
-      hasSpaces,
-      hasCommasOrHyphens,
-      isSingleWordWithLetters,
-      casMatch,
-      isCasSearch,
-      isChemName,
-      isRegularSearch,
-      mode: isCasSearch ? 'cas' : (isChemName ? 'chem' : (isRegularSearch ? 'search' : 'list')),
-      queries: { query, casQuery, chemQuery }
-    });
-  }
   
   const search = useProductSearch(query, 20);
   const searchCas = useProductSearchByCas(casQuery, 20);

@@ -99,10 +99,6 @@ const SupplierDetail: React.FC = () => {
         certifications: supplier.certifications || [],
       };
       
-      console.log('📝 SupplierDetail - Opening edit dialog with current data:', {
-        supplier: supplier,
-        formData: formData
-      });
       
       setEditFormData(formData);
       setFormErrors([]);
@@ -147,16 +143,12 @@ const SupplierDetail: React.FC = () => {
         updated_at: supplier.updated_at,
       };
 
-      console.log('📊 Original supplier data:', supplier);
-      console.log('📝 Form data:', editFormData);
-      console.log('📤 Sending full update data:', fullUpdateData);
 
       const result = await updateSupplier.mutateAsync({
         supplierId: id,
         data: fullUpdateData,
       });
       
-      console.log('🎉 SupplierDetail - Update completed:', result);
       
       toast({
         title: 'Success',
@@ -166,7 +158,6 @@ const SupplierDetail: React.FC = () => {
       setIsEditDialogOpen(false);
       setEditFormData({});
     } catch (error) {
-      console.error('Update error:', error);
       
       let errorMessage = 'Failed to update supplier';
       
@@ -197,7 +188,6 @@ const SupplierDetail: React.FC = () => {
       
       navigate('/suppliers');
     } catch (error) {
-      console.error('Delete error:', error);
       
       let errorMessage = 'Failed to delete supplier';
       
